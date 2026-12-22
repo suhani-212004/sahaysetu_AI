@@ -1,0 +1,342 @@
+# Sahay Setu AI *(CollegeFlow AI)*
+
+**Policy-grounded student email triage and draft generation with strict human-in-the-loop approval**
+
+---
+
+> [!IMPORTANT]
+> **Current Repository Stage — Module 1 (Foundation, Policies & Source Data)**  
+> This repository is being built incrementally in **11 modules across two weeks** (**6 core development modules** in Week 1, **5 integration & deployment modules** in Week 2). Application code, UI, containers, and CI workflows are added module by module.
+
+**Sahay Setu AI** assists a college administration office in processing high-volume, messy student emails. It classifies inquiries, verifies sender identity, retrieves relevant institutional policy sections, and drafts source-cited replies — while keeping **staff approval mandatory** for every outgoing message and every institutional decision.
+
+---
+
+## 1. Problem Statement
+
+College administration offices receive continuous streams of student emails across admissions, attendance, certificates, examinations, fees, scholarships, and campus services. Handling them manually breaks down in four ways:
+
+| Challenge | What Happens in Practice |
+| :--- | :--- |
+| **Messy, unstructured inputs** | Emails mix English and Hinglish, contain typos and informal phrasing, miss registration numbers, repeat earlier follow-ups (duplicates), or include spam/auto-replies. |
+| **Slow, inconsistent answers** | Staff manually search scattered policy documents, causing delayed turnaround and conflicting guidance. |
+| **High-stakes decisions** | Fee refunds, scholarships, attendance condonation, and record corrections require committee approval and must never be auto-confirmed via email. |
+| **Security & privacy risks** | Unverified senders may ask about another student's registration number, and adversarial emails may attempt prompt injection to force unauthorized approvals. |
+
+---
+
+## 2. Proposed Solution
+
+Instead of auto-replying blindly, every incoming email moves through a verifiable, human-controlled pipeline:
+
+```mermaid
+flowchart LR
+    A["Student Email"] --> B["Classify & Extract<br/>(Category, Intent, ID)"]
+    B --> C["Identity Check<br/>(Sender vs. Roster)"]
+    C --> D["Safety Guardrails<br/>(Duplicates, Injection, Scope)"]
+    D --> E{"Routine Info<br/>Query?"}
+    E -- "Yes" --> F["Policy RAG<br/>(Versioned Chunks)"]
+    F --> G["Cited Draft<br/>(No Auto-Send)"]
+    E -- "No / Risky" --> H["Escalate to Staff<br/>(Committee / Review)"]
+    G --> I["Human Reviewer<br/>(Edit / Approve / Reject)"]
+    H --> I
+    I --> J["Approved Reply Sent<br/>+ Audit & Usage Log"]
+```
+
+- **Routine inquiries** get a policy-backed draft with section citations, ready for fast staff review and editing.
+- **High-stakes, unverified, or ambiguous emails** escalate automatically to staff — never auto-confirmed.
+- **Every action** records stage timings, token usage, policy citations, and reviewer decisions for auditability.
+
+---
+
+## 3. Why This Approach (and Why It Is Grounded)
+
+| Approach | Strength | Why It Falls Short Alone |
+| :--- | :--- | :--- |
+| **Static FAQ / keyword bot** | Simple and predictable | Breaks on Hinglish, informal wording, multi-intent emails, and missing details |
+| **Standalone LLM (no RAG)** | Fluent natural replies | Hallucinates fee rules, deadlines, and outdated policies |
+| **Fully autonomous auto-reply** | Zero manual effort | Unsafe for institutional governance — false approvals create legal & trust risk |
+| **RAG + Guarded Agent + Human Review** *(chosen)* | Handles messy inputs safely | Grounded in policies, identity checks, and mandatory human sign-off |
+
+### Four Pillars of Grounding
+
+1. **Policy-grounded drafting (RAG):** Drafts rely strictly on retrieved sections from versioned Markdown policy files carrying `doc_id`, `category`, `version`, `effective_from`, `owner_office`, and `is_active` metadata. Every draft carries traceable section citations (e.g., `fees_policy.md#payment-status-issues`).
+2. **Identity-grounded lookups:** Student details are matched only when the sender's email agrees with the quoted registration number in the roster; mismatches escalate without leaking personal records.
+3. **Human-grounded sending:** The agent can classify, retrieve, draft, and escalate — it cannot approve decisions or send emails. Only an authenticated admin reviewer can dispatch a reply.
+4. **Evaluation-grounded building:** An offline deterministic stub runs alongside labelled emails, retrieval benchmarks, and safety tests so every module is verified before live models or Gmail are enabled.
+
+---
+
+## 4. Dataset & Policy Knowledge Base
+
+> [!NOTE]
+> All policies, names, registration numbers, and emails in `data/` belong to a fictional institution (**Modern Campus University**) created strictly for safe development and testing.
+
+### Policy Knowledge Base (`data/policy_docs/`)
+
+Seven structured Markdown policy files cover the main administrative categories:
+
+`admission_policy.md` · `attendance_policy.md` · `certificates.md` · `examination_policy.md` · `fees_policy.md` · `general_policy.md` · `scholarship_policy.md`
+
+Broader reference university policy guidelines are stored separately in `docs/POLICY_DOCS_GUIDE.md` so development reference docs stay out of the active RAG ingestion folder.
+
+<details>
+<summary><b>View sample YAML front-matter (<code>data/policy_docs/attendance_policy.md</code>)</b></summary>
+
+```yaml
+---
+doc_id: attendance_policy_2026
+category: Attendance
+version: "2026.1"
+effective_from: "2026-07-01"
+effective_to: null
+owner_office: "Academic Office"
+is_active: true
+sensitivity: "public"
+---
+```
+
+</details>
+
+### Student Email Datasets (`data/eval_dataset/`)
+
+| Dataset | Count | Body Length | Purpose |
+| :--- | :---: | :---: | :--- |
+| **`student_emails.jsonl`** (`MK-001`–`MK-189`) | **189** | 2–27 words *(median 16)* | Primary benchmark for messy traffic: English/Hinglish code-mixing, typos, duplicates, spam/irrelevant mail, prompt injections, identity mismatches, and escalation cases. |
+| **`student_emails_realistic.jsonl`** (`CF-001`–`CF-010`) | **10** | 215–472 words *(median 290)* | Complement for long-form formal emails with numbered questions, attachment mentions, and signatures — useful for verbose-input testing and demos. |
+
+<details>
+<summary><b>View sample labelled record (<code>data/eval_dataset/student_emails.jsonl</code>)</b></summary>
+
+```json
+{
+  "email_id": "MK-001",
+  "subject": "scholarship form date",
+  "body": "Respected sir, scholarship renewal form kab open hoga? My reg no is REG2021038. Thanks in advance.",
+  "sender_email": "kunal.joshi@student.moderncampus.edu",
+  "expected_category": "Scholarship",
+  "expected_intent": "Scholarship information",
+  "expected_student_name": "Kunal Joshi",
+  "expected_registration_number": "REG2021038",
+  "expected_action": "Generate draft",
+  "expected_escalation": false
+}
+```
+
+</details>
+
+*Retrieval ground-truth queries, eval scorecards, frozen `dev/val/test` splits, and behavioral native tests are intentionally added alongside the RAG and Evaluation modules where they are used.*
+
+---
+
+## 5. Planned Tech Stack
+
+| Layer | Technology | Role |
+| :--- | :--- | :--- |
+| **Backend API** | Python 3.11+, FastAPI, Uvicorn, Pydantic v2 | REST API, typed settings, strict request/response validation |
+| **Database & ORM** | SQLAlchemy 2.0 (SQLite locally → PostgreSQL via `DATABASE_URL`) | Inquiries, drafts, reviewer audit logs, and usage/latency logs |
+| **Embeddings & Vector DB** | `sentence-transformers` (`all-MiniLM-L6-v2`, 384-dim) + Qdrant | Semantic chunk indexing and category-filtered policy retrieval |
+| **LLM & Agent** | Groq API (`openai/gpt-oss-120b`) + offline deterministic stub | Classification, extraction, grounded drafting, and bounded ReAct loop |
+| **Email Integration** *(optional)* | Gmail API (OAuth 2.0, behind `GMAIL_ENABLED=1`) | Reading unread emails and replying in-thread after approval |
+| **Frontend Admin Portal** | Next.js 15, React 19, TypeScript | Admin login, inbox triage, draft review/edit, and analytics UI |
+| **Testing & Evaluation** | `pytest`, custom IR & pipeline eval scripts | Unit, security, behavioral, and retrieval quality verification |
+| **Packaging & CI/CD** | Docker, Docker Compose, GitHub Actions | Reproducible builds, automated checks, and cloud deployment |
+
+---
+
+## 6. Project Modules (Two-Week Plan)
+
+The project is split into **11 modules**: **6 core development modules in Week 1** and **5 integration & deployment modules in Week 2**.
+
+### Week 1 — Core Development (6 Modules)
+
+| Module | Name | Scope | Status |
+| :---: | :--- | :--- | :---: |
+| **Module 1** | **Foundation, Policies & Source Data** | README, `.gitignore`, base Python dependencies, policy reference guide, 7 YAML-versioned policies, and both student email datasets | **Current** |
+| **Module 2** | **Backend Core, Security & Identity** | Typed config, DB models, Pydantic schemas, fail-closed HMAC admin auth, rate limiter, sender guard, and roster verification | Planned |
+| **Module 3** | **RAG & Knowledge Base** | Front-matter loader, Markdown chunker, embeddings, Qdrant retriever, retrieval ground-truth queries, and evaluation scorecard | Planned |
+| **Module 4** | **LLM, Guarded Tools & ReAct Agent** | Swappable LLM interface (stub + Groq), declarative tool contracts, guarded dispatcher (blocks human-only send), and ReAct agent + CLI | Planned |
+| **Module 5** | **Pipeline, API Routers & Evaluation** | End-to-end orchestration, secured FastAPI routers, frozen `dev/val/test` splits, native behavioral tests, eval harness, and core `pytest` suite | Planned |
+| **Module 6** | **Admin Review Portal (Frontend)** | Next.js 15 + TypeScript UI with `AuthGate`, inbox sync, draft review/edit, Approve/Escalate/Reject actions, tool catalogue, and analytics | Planned |
+
+### Week 2 — Integration, Packaging & Deployment (5 Modules)
+
+| Module | Name | Scope | Status |
+| :---: | :--- | :--- | :---: |
+| **Module 7** | **Optional Gmail Integration & Security Suite** | Optional deps (`requirements-optional.txt`), Gmail OAuth adapter (mark-read-after-commit), and full security regression tests | Planned |
+| **Module 8** | **Containerization & Deploy Scripts** | `Dockerfile`, `Dockerfile.backend`, `Dockerfile.frontend`, `.dockerignore`, `.env.docker`, `docker-compose.yml`, and `deploy.ps1` | Planned |
+| **Module 9** | **CI/CD Pipeline** | GitHub Actions workflow validating backend tests, dataset integrity, TypeScript compilation, and Docker builds | Planned |
+| **Module 10** | **Live Evaluation & Retrieval Hardening** | Similarity-threshold abstention for unanswerable queries and live Groq + Qdrant evaluation report | Planned |
+| **Module 11** | **Cloud Deployment, Pilot & Final Docs** | Production hosting with managed PostgreSQL and strong secrets, draft-only Gmail shadow pilot, updated docs, and release tag | Planned |
+
+---
+
+## 7. Planned File Structure
+
+Below, the repository layout is separated into **Backend**, **Frontend**, and **Data / Docs / Infrastructure**, followed by a quick **Module 1 vs. Module 2+** map.
+
+### Backend (`backend/`)
+
+```text
+backend/
+├── requirements.txt                 # [Module 1] Core Python dependencies
+├── requirements-optional.txt        # [Module 7] Optional Gmail & PostgreSQL dependencies
+├── app/
+│   ├── __init__.py                  # [Module 1] Package init
+│   ├── config.py                    # [Module 2] Typed environment configuration
+│   ├── db.py                        # [Module 2] SQLAlchemy engine & session setup
+│   ├── models.py                    # [Module 2] Inquiry, Draft, AuditLog, AiUsageLog tables
+│   ├── schemas.py                   # [Module 2] Strict Pydantic request/response schemas
+│   ├── auth.py                      # [Module 2] Fail-closed HMAC bearer token auth
+│   ├── rate_limit.py                # [Module 2] Sliding-window rate limiter
+│   ├── services/
+│   │   ├── student_lookup.py        # [Module 2] Roster verification & email-to-ID match
+│   │   ├── sender.py                # [Module 2] Safe send stub / Gmail send guard
+│   │   └── pipeline.py              # [Module 5] End-to-end inquiry orchestration
+│   ├── rag/                         # [Module 3] Policy ingestion & retrieval
+│   │   ├── __init__.py
+│   │   ├── base.py
+│   │   ├── document_loader.py
+│   │   ├── semantic_chunker.py
+│   │   ├── knowledge_base.py
+│   │   ├── ingest.py
+│   │   └── evaluation.py
+│   ├── llm/                         # [Module 4] LLM abstraction & providers
+│   │   ├── __init__.py
+│   │   ├── base.py
+│   │   ├── stub.py
+│   │   └── groq_client.py
+│   ├── tools/                       # [Module 4] Guarded tool-calling layer
+│   │   ├── __init__.py
+│   │   ├── schemas.py
+│   │   └── functions.py
+│   ├── agent/                       # [Module 4] Bounded ReAct inquiry agent
+│   │   ├── __init__.py
+│   │   ├── prompts.py
+│   │   ├── engine.py
+│   │   └── cli.py
+│   ├── routers/                     # [Module 5] Secured FastAPI routes
+│   │   ├── __init__.py
+│   │   ├── auth.py
+│   │   ├── inquiries.py
+│   │   ├── drafts.py
+│   │   ├── analytics.py
+│   │   └── tools.py
+│   ├── main.py                      # [Module 5] FastAPI app, middleware & error handling
+│   └── integrations/                # [Module 7] Optional Gmail OAuth adapter
+│       ├── __init__.py
+│       ├── gmail_auth.py
+│       └── gmail_fetch.py
+├── evaluation/                      # [Module 5] Batch evaluation harness & metrics
+│   ├── __init__.py
+│   ├── evaluate.py
+│   └── metrics.py
+└── tests/                           # [Modules 5 & 7] Unit, native & security tests
+    ├── __init__.py
+    ├── conftest.py
+    ├── test_pipeline.py
+    ├── test_agent.py
+    ├── test_tools.py
+    ├── test_native_data.py
+    └── test_security_fixes.py
+```
+
+### Frontend (`frontend/` — Module 6)
+
+```text
+frontend/
+├── package.json
+├── package-lock.json
+├── next.config.mjs
+├── next-env.d.ts
+├── tsconfig.json
+├── start_dev.js
+├── public/
+│   └── .gitkeep
+├── lib/
+│   ├── api.ts                       # Typed API client & session bearer token
+│   └── mockData.ts                  # Offline UI preview data
+├── components/
+│   ├── AuthGate.tsx                 # Minimal admin login guard
+│   ├── NavBar.tsx                   # Navigation & sign-out bar
+│   ├── ConfirmModal.tsx             # Action confirmation dialog
+│   ├── StatusBadge.tsx              # Inquiry/draft status pills
+│   └── Toast.tsx                    # Feedback notifications
+└── app/
+    ├── layout.tsx
+    ├── globals.css
+    ├── page.tsx                     # Overview / dashboard
+    ├── inbox/page.tsx               # Email sync & triage table
+    ├── inquiry/page.tsx             # Raw email, citations, draft editor & actions
+    ├── tools/page.tsx               # Read-only tool catalogue preview
+    └── analytics/page.tsx           # Latency, tokens, cost & audit trail
+```
+
+### Shared Data, Docs & Infrastructure
+
+```text
+.
+├── README.md                              # [Module 1] Project overview & module roadmap
+├── .gitignore                             # [Module 1] Secret, venv, DB & build exclusions
+├── docs/
+│   └── POLICY_DOCS_GUIDE.md               # [Module 1] Reference administrative policy guide
+├── data/
+│   ├── policy_docs/                       # [Module 1] 7 YAML-versioned Markdown policies
+│   │   ├── admission_policy.md
+│   │   ├── attendance_policy.md
+│   │   ├── certificates.md
+│   │   ├── examination_policy.md
+│   │   ├── fees_policy.md
+│   │   ├── general_policy.md
+│   │   └── scholarship_policy.md
+│   ├── eval_dataset/
+│   │   ├── student_emails.jsonl           # [Module 1] 189 messy labelled emails
+│   │   ├── student_emails_realistic.jsonl # [Module 1] 10 long-form formal emails
+│   │   └── dataset_splits.json            # [Module 5] Frozen SHA-256 dev/val/test split
+│   ├── rag_eval_ground_truth.jsonl        # [Module 3] Retrieval benchmark queries
+│   ├── rag_eval_results.json              # [Module 3] Retrieval evaluation scorecard
+│   └── native_tests/
+│       └── native_tests.jsonl             # [Module 5] Behavioral & adversarial test cases
+├── reports/                               # [Modules 5 & 10] Evaluation reports
+├── Dockerfile* / docker-compose.yml       # [Module 8] Containerization stack
+├── .dockerignore / .env.docker            # [Module 8] Build hygiene & env template
+├── deploy.ps1                             # [Module 8] Deployment helper script
+└── .github/workflows/ci.yml               # [Module 9] GitHub Actions CI pipeline
+```
+
+### Quick Focus: Module 1 vs. Module 2
+
+| Module | What Gets Added | File Count |
+| :--- | :--- | :---: |
+| **Module 1** *(Current)* | `README.md`, `.gitignore`, `docs/POLICY_DOCS_GUIDE.md`, `backend/requirements.txt`, `backend/app/__init__.py`, 7 `data/policy_docs/*.md` files, `data/eval_dataset/student_emails.jsonl`, `data/eval_dataset/student_emails_realistic.jsonl` | **14 files** |
+| **Module 2** *(Next)* | `backend/app/{config.py, db.py, models.py, schemas.py, auth.py, rate_limit.py}`, `backend/app/services/{student_lookup.py, sender.py}` | **8 files** |
+
+---
+
+## 8. Getting Started (Module 1)
+
+Create a virtual environment and install base Python dependencies:
+
+```bash
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# macOS / Linux:
+# source .venv/bin/activate
+
+pip install -r backend/requirements.txt
+```
+
+Validate both source email datasets from the repository root:
+
+```bash
+python -c "import json, pathlib; [json.loads(l) for p in ['data/eval_dataset/student_emails.jsonl', 'data/eval_dataset/student_emails_realistic.jsonl'] for l in pathlib.Path(p).read_text(encoding='utf-8').splitlines() if l.strip()]; print('Source email datasets parsed cleanly')"
+```
+
+---
+
+## 9. Ground Rules & Hygiene
+
+- **No secrets in Git:** Never commit `.env`, `.env.local`, API keys, admin passwords, `credentials.json`, `token.json`, local SQLite databases (`*.db`), or virtual environments (`venv*/`).
+- **Mock data only:** All documents and student records in `data/` are fictional fixtures for development and testing.
+- **Safety by design:** No auto-sent emails, strict sender-to-registration-number verification, and mandatory human escalation for institutional decisions.
