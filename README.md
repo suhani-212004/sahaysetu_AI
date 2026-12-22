@@ -1,4 +1,4 @@
-# Sahay Setu AI *(CollegeFlow AI)*
+# Sahay Setu AI 
 
 **Policy-grounded student email triage and draft generation with strict human-in-the-loop approval**
 
