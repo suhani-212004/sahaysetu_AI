@@ -1,12 +1,12 @@
-# Sahay Setu AI 
+# Sahay Setu AI
 
 **Policy-grounded student email triage and draft generation with strict human-in-the-loop approval**
 
 ---
 
 > [!IMPORTANT]
-> **Current Repository Stage — Module 1 (Foundation, Policies & Source Data)**  
-> This repository is being built incrementally in **11 modules across two weeks** (**6 core development modules** in Week 1, **5 integration & deployment modules** in Week 2). Application code, UI, containers, and CI workflows are added module by module.
+> **Current Repository Stage — Module 2 Complete (Backend Core, Security & Identity)**  
+> This repository is being built incrementally as a **modular monolith** in **11 modules across two weeks** (**6 core development modules** in Week 1, **5 integration & deployment modules** in Week 2). Modules 1 and 2 are complete; Module 3 (RAG & Knowledge Base) is next.
 
 **Sahay Setu AI** assists a college administration office in processing high-volume, messy student emails. It classifies inquiries, verifies sender identity, retrieves relevant institutional policy sections, and drafts source-cited replies — while keeping **staff approval mandatory** for every outgoing message and every institutional decision.
 
@@ -152,10 +152,10 @@ The project is split into **11 modules**: **6 core development modules in Week 1
 
 | Module | Name | Scope | Status |
 | :---: | :--- | :--- | :---: |
-| **Module 1** | **Foundation, Policies & Source Data** | README, `.gitignore`, base Python dependencies, policy reference guide, 7 YAML-versioned policies, and both student email datasets | **Current** |
-| **Module 2** | **Backend Core, Security & Identity** | Typed config, DB models, Pydantic schemas, fail-closed HMAC admin auth, rate limiter, sender guard, and roster verification | Planned |
-| **Module 3** | **RAG & Knowledge Base** | Front-matter loader, Markdown chunker, embeddings, Qdrant retriever, retrieval ground-truth queries, and evaluation scorecard | Planned |
-| **Module 4** | **LLM, Guarded Tools & ReAct Agent** | Swappable LLM interface (stub + Groq), declarative tool contracts, guarded dispatcher (blocks human-only send), and ReAct agent + CLI | Planned |
+| **Module 1** | **Foundation, Policies & Source Data** | README, `.gitignore`, base Python dependencies, policy reference guide, 7 YAML-versioned policies, and both student email datasets | **Done** |
+| **Module 2** | **Backend Core, Security & Identity** | Typed config (`APP_ENV` / Render fail-closed checks), DB URL normalization & constraints, Pydantic schemas, HMAC auth with token revocation, bounded rate limiter + proxy IP helper, sender guard, strict roster lookup, and standalone `test_core_security.py` | **Done** |
+| **Module 3** | **RAG & Knowledge Base** | Front-matter loader, Markdown chunker, embeddings, Qdrant retriever, retrieval ground-truth queries, evaluation scorecard, and standalone `test_rag.py` | **Next** |
+| **Module 4** | **LLM, Guarded Tools & ReAct Agent** | Swappable LLM interface (stub + Groq), declarative tool contracts, guarded dispatcher (blocks human-only send), ReAct agent + CLI, and standalone `test_llm_agent_unit.py` | Planned |
 | **Module 5** | **Pipeline, API Routers & Evaluation** | End-to-end orchestration, secured FastAPI routers, frozen `dev/val/test` splits, native behavioral tests, eval harness, and core `pytest` suite | Planned |
 | **Module 6** | **Admin Review Portal (Frontend)** | Next.js 15 + TypeScript UI with `AuthGate`, inbox sync, draft review/edit, Approve/Escalate/Reject actions, tool catalogue, and analytics | Planned |
 
@@ -231,14 +231,17 @@ backend/
 │   ├── __init__.py
 │   ├── evaluate.py
 │   └── metrics.py
-└── tests/                           # [Modules 5 & 7] Unit, native & security tests
-    ├── __init__.py
-    ├── conftest.py
-    ├── test_pipeline.py
-    ├── test_agent.py
-    ├── test_tools.py
-    ├── test_native_data.py
-    └── test_security_fixes.py
+└── tests/                           # Per-module unit & integration test suites
+    ├── test_core_security.py        # [Module 2] Standalone core, DB, auth & identity tests
+    ├── test_rag.py                  # [Module 3] Standalone loader, chunker & RAG tests
+    ├── test_llm_agent_unit.py       # [Module 4] Standalone LLM, tools & agent unit tests
+    ├── __init__.py                  # [Module 5]
+    ├── conftest.py                  # [Module 5]
+    ├── test_pipeline.py             # [Module 5]
+    ├── test_agent.py                # [Module 5]
+    ├── test_tools.py                # [Module 5]
+    ├── test_native_data.py          # [Module 5]
+    └── test_security_fixes.py       # [Module 7]
 ```
 
 ### Frontend (`frontend/` — Module 6)
@@ -304,16 +307,17 @@ frontend/
 └── .github/workflows/ci.yml               # [Module 9] GitHub Actions CI pipeline
 ```
 
-### Quick Focus: Module 1 vs. Module 2
+### Quick Focus: Completed vs. Next Module
 
-| Module | What Gets Added | File Count |
-| :--- | :--- | :---: |
-| **Module 1** *(Current)* | `README.md`, `.gitignore`, `docs/POLICY_DOCS_GUIDE.md`, `backend/requirements.txt`, `backend/app/__init__.py`, 7 `data/policy_docs/*.md` files, `data/eval_dataset/student_emails.jsonl`, `data/eval_dataset/student_emails_realistic.jsonl` | **14 files** |
-| **Module 2** *(Next)* | `backend/app/{config.py, db.py, models.py, schemas.py, auth.py, rate_limit.py}`, `backend/app/services/{student_lookup.py, sender.py}` | **8 files** |
+| Module | Status | What Gets Added | File Count |
+| :--- | :---: | :--- | :---: |
+| **Module 1** | **Done** | `README.md`, `.gitignore`, `docs/POLICY_DOCS_GUIDE.md`, `backend/requirements.txt`, `backend/app/__init__.py`, 7 `data/policy_docs/*.md` files, `data/eval_dataset/student_emails.jsonl`, `data/eval_dataset/student_emails_realistic.jsonl` | **14 files** |
+| **Module 2** | **Done** | `backend/app/{config.py, db.py, models.py, schemas.py, auth.py, rate_limit.py}`, `backend/app/services/{student_lookup.py, sender.py}`, `backend/tests/test_core_security.py` | **9 files** |
+| **Module 3** | **Next** | `backend/app/rag/*.py` (7 files), `data/rag_eval_ground_truth.jsonl`, `data/rag_eval_results.json`, `backend/tests/test_rag.py` | **10 files** |
 
 ---
 
-## 8. Getting Started (Module 1)
+## 8. Getting Started (Modules 1–2)
 
 Create a virtual environment and install base Python dependencies:
 
@@ -333,6 +337,9 @@ Validate both source email datasets from the repository root:
 python -c "import json, pathlib; [json.loads(l) for p in ['data/eval_dataset/student_emails.jsonl', 'data/eval_dataset/student_emails_realistic.jsonl'] for l in pathlib.Path(p).read_text(encoding='utf-8').splitlines() if l.strip()]; print('Source email datasets parsed cleanly')"
 ```
 
----
+Run the standalone Module 2 core & security tests:
 
-
+```bash
+cd backend
+pytest tests/test_core_security.py -v
+```
