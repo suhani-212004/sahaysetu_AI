@@ -335,8 +335,4 @@ python -c "import json, pathlib; [json.loads(l) for p in ['data/eval_dataset/stu
 
 ---
 
-## 9. Ground Rules & Hygiene
 
-- **No secrets in Git:** Never commit `.env`, `.env.local`, API keys, admin passwords, `credentials.json`, `token.json`, local SQLite databases (`*.db`), or virtual environments (`venv*/`).
-- **Mock data only:** All documents and student records in `data/` are fictional fixtures for development and testing.
-- **Safety by design:** No auto-sent emails, strict sender-to-registration-number verification, and mandatory human escalation for institutional decisions.
