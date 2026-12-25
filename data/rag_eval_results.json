@@ -1,0 +1,620 @@
+{
+  "precision_at_k": 0.35483870967741943,
+  "recall_at_k": 1.0,
+  "f1": 0.5193548387096775,
+  "mrr": 0.9462365591397849,
+  "ndcg_at_k": 0.9620760050706041,
+  "answerable_queries": 31,
+  "abstention_queries": 3,
+  "total_queries": 34,
+  "per_query_results": [
+    {
+      "query": "My fee payment shows pending even though money was deducted from my bank account",
+      "category": "Fees",
+      "answerable": true,
+      "retrieved": [
+        "fees_policy.md#payment-status-issues",
+        "fees_policy.md#fee-refund-policy",
+        "fees_policy.md#fee-payment-process"
+      ],
+      "relevant": [
+        "fees_policy.md#payment-status-issues"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "How do I download a duplicate fee receipt?",
+      "category": "Fees",
+      "answerable": true,
+      "retrieved": [
+        "fees_policy.md#duplicate-fee-receipts",
+        "fees_policy.md#contact-information",
+        "fees_policy.md#fee-refund-policy"
+      ],
+      "relevant": [
+        "fees_policy.md#duplicate-fee-receipts"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "What is the fee refund process and who approves refunds?",
+      "category": "Fees",
+      "answerable": true,
+      "retrieved": [
+        "fees_policy.md#fee-refund-policy",
+        "fees_policy.md#duplicate-fee-receipts",
+        "fees_policy.md#fee-payment-process"
+      ],
+      "relevant": [
+        "fees_policy.md#fee-refund-policy"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "What payment methods are accepted for paying tuition fees?",
+      "category": "Fees",
+      "answerable": true,
+      "retrieved": [
+        "fees_policy.md#fee-payment-process",
+        "fees_policy.md#fee-refund-policy",
+        "fees_policy.md#fee-concession-and-scholarships"
+      ],
+      "relevant": [
+        "fees_policy.md#fee-payment-process"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "What happens if I pay my semester fee after the due date?",
+      "category": "Fees",
+      "answerable": true,
+      "retrieved": [
+        "fees_policy.md#fee-refund-policy",
+        "fees_policy.md#fee-payment-process",
+        "fees_policy.md#late-fee-payment"
+      ],
+      "relevant": [
+        "fees_policy.md#late-fee-payment"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 0.3333333333333333,
+      "ndcg": 0.5
+    },
+    {
+      "query": "How long does it take to process a bonafide certificate for an education loan?",
+      "category": "Certificate",
+      "answerable": true,
+      "retrieved": [
+        "certificates.md#bonafide-certificate-application-process",
+        "certificates.md#bonafide-certificate-processing-time",
+        "certificates.md#character-certificate-application-process"
+      ],
+      "relevant": [
+        "certificates.md#bonafide-certificate-processing-time"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "query": "How do I apply for a No Objection Certificate NOC for an internship?",
+      "category": "Certificate",
+      "answerable": true,
+      "retrieved": [
+        "certificates.md#no-objection-certificate-noc-application-process",
+        "certificates.md#no-objection-certificate-noc-when-required",
+        "certificates.md#no-objection-certificate-noc-processing-time"
+      ],
+      "relevant": [
+        "certificates.md#no-objection-certificate-noc-application-process",
+        "certificates.md#no-objection-certificate-noc-when-required"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "How can an alumni request a duplicate marksheet or transcript?",
+      "category": "Certificate",
+      "answerable": true,
+      "retrieved": [
+        "certificates.md#transcript-marksheet-reissue-for-alumni",
+        "certificates.md#transcript-marksheet-reissue-for-lost-marksheets",
+        "certificates.md#transcript-marksheet-reissue-for-current-students"
+      ],
+      "relevant": [
+        "certificates.md#transcript-marksheet-reissue-for-alumni"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "My name or date of birth is printed incorrectly on my certificate",
+      "category": "Certificate",
+      "answerable": true,
+      "retrieved": [
+        "certificates.md#common-issues-errors-in-name-dob-on-certificate",
+        "certificates.md#character-certificate-application-process",
+        "certificates.md#common-issues-certificate-not-available-for-download"
+      ],
+      "relevant": [
+        "certificates.md#common-issues-errors-in-name-dob-on-certificate"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "How do I get a migration certificate after final semester?",
+      "category": "Certificate",
+      "answerable": true,
+      "retrieved": [
+        "certificates.md#migration-certificate",
+        "certificates.md#types-of-certificates",
+        "certificates.md#character-certificate-application-process"
+      ],
+      "relevant": [
+        "certificates.md#migration-certificate"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "Where can I download my admit card hall ticket before the exam?",
+      "category": "Examination",
+      "answerable": true,
+      "retrieved": [
+        "examination_policy.md#admit-card-hall-ticket-downloading-admit-cards",
+        "examination_policy.md#admit-card-hall-ticket-admit-card-errors",
+        "examination_policy.md#examination-rules-entry-to-exam-hall"
+      ],
+      "relevant": [
+        "examination_policy.md#admit-card-hall-ticket-downloading-admit-cards"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "There is an error in my photo or name on my admit card",
+      "category": "Examination",
+      "answerable": true,
+      "retrieved": [
+        "examination_policy.md#admit-card-hall-ticket-admit-card-errors",
+        "examination_policy.md#admit-card-hall-ticket-downloading-admit-cards",
+        "examination_policy.md#results-result-queries"
+      ],
+      "relevant": [
+        "examination_policy.md#admit-card-hall-ticket-admit-card-errors"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "My exam result shows Absent even though I appeared for the paper",
+      "category": "Examination",
+      "answerable": true,
+      "retrieved": [
+        "examination_policy.md#results-result-queries",
+        "examination_policy.md#exam-postponement-missed-exams-medical-emergency",
+        "examination_policy.md#results-result-declaration"
+      ],
+      "relevant": [
+        "examination_policy.md#results-result-queries"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "How do I apply for revaluation or re-checking of my paper?",
+      "category": "Examination",
+      "answerable": true,
+      "retrieved": [
+        "examination_policy.md#revaluation-re-checking-revaluation-process",
+        "examination_policy.md#revaluation-re-checking-eligibility",
+        "examination_policy.md#revaluation-re-checking-application-process"
+      ],
+      "relevant": [
+        "examination_policy.md#revaluation-re-checking-application-process",
+        "examination_policy.md#revaluation-re-checking-eligibility"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8,
+      "mrr": 0.5,
+      "ndcg": 0.6934264036172708
+    },
+    {
+      "query": "What items are prohibited inside the examination hall?",
+      "category": "Examination",
+      "answerable": true,
+      "retrieved": [
+        "examination_policy.md#examination-rules-prohibited-items",
+        "examination_policy.md#examination-rules-entry-to-exam-hall",
+        "examination_policy.md#examination-rules-unfair-means"
+      ],
+      "relevant": [
+        "examination_policy.md#examination-rules-prohibited-items"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "What is the minimum attendance required to sit for end-semester exams?",
+      "category": "Attendance",
+      "answerable": true,
+      "retrieved": [
+        "attendance_policy.md#minimum-attendance",
+        "attendance_policy.md#attendance-errors",
+        "attendance_policy.md#condonation"
+      ],
+      "relevant": [
+        "attendance_policy.md#minimum-attendance"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "My attendance is 70 percent, can I apply for condonation?",
+      "category": "Attendance",
+      "answerable": true,
+      "retrieved": [
+        "attendance_policy.md#condonation",
+        "attendance_policy.md#minimum-attendance",
+        "attendance_policy.md#attendance-errors"
+      ],
+      "relevant": [
+        "attendance_policy.md#condonation"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "How do I submit a medical certificate after being sick?",
+      "category": "Attendance",
+      "answerable": true,
+      "retrieved": [
+        "attendance_policy.md#medical-leave",
+        "attendance_policy.md#on-duty-leave",
+        "attendance_policy.md#attendance-errors"
+      ],
+      "relevant": [
+        "attendance_policy.md#medical-leave"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "I attended a class but was marked absent on the portal",
+      "category": "Attendance",
+      "answerable": true,
+      "retrieved": [
+        "attendance_policy.md#attendance-errors",
+        "attendance_policy.md#minimum-attendance",
+        "attendance_policy.md#condonation"
+      ],
+      "relevant": [
+        "attendance_policy.md#attendance-errors"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "What CGPA is required to renew a merit scholarship?",
+      "category": "Scholarship",
+      "answerable": true,
+      "retrieved": [
+        "scholarship_policy.md#merit-scholarship-renewal",
+        "scholarship_policy.md#fee-concession",
+        "scholarship_policy.md#types-of-scholarship"
+      ],
+      "relevant": [
+        "scholarship_policy.md#merit-scholarship-renewal"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "When is the deadline to apply for a fee concession?",
+      "category": "Scholarship",
+      "answerable": true,
+      "retrieved": [
+        "scholarship_policy.md#fee-concession",
+        "scholarship_policy.md#decisions-and-disbursement",
+        "scholarship_policy.md#merit-scholarship-renewal"
+      ],
+      "relevant": [
+        "scholarship_policy.md#fee-concession"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "Can office staff confirm my scholarship approval by email?",
+      "category": "Scholarship",
+      "answerable": true,
+      "retrieved": [
+        "scholarship_policy.md#decisions-and-disbursement",
+        "scholarship_policy.md#merit-scholarship-renewal",
+        "scholarship_policy.md#types-of-scholarship"
+      ],
+      "relevant": [
+        "scholarship_policy.md#decisions-and-disbursement"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "What types of scholarships does the university offer?",
+      "category": "Scholarship",
+      "answerable": true,
+      "retrieved": [
+        "scholarship_policy.md#types-of-scholarship",
+        "scholarship_policy.md#decisions-and-disbursement",
+        "scholarship_policy.md#merit-scholarship-renewal"
+      ],
+      "relevant": [
+        "scholarship_policy.md#types-of-scholarship"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "How long does admission document verification take?",
+      "category": "Admission",
+      "answerable": true,
+      "retrieved": [
+        "admission_policy.md#document-verification",
+        "admission_policy.md#branch-change",
+        "admission_policy.md#required-documents"
+      ],
+      "relevant": [
+        "admission_policy.md#document-verification"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "Which documents are required for admission verification?",
+      "category": "Admission",
+      "answerable": true,
+      "retrieved": [
+        "admission_policy.md#required-documents",
+        "admission_policy.md#document-verification",
+        "admission_policy.md#branch-change"
+      ],
+      "relevant": [
+        "admission_policy.md#required-documents"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "What is the process to cancel my admission?",
+      "category": "Admission",
+      "answerable": true,
+      "retrieved": [
+        "admission_policy.md#admission-cancellation",
+        "admission_policy.md#branch-change",
+        "admission_policy.md#document-verification"
+      ],
+      "relevant": [
+        "admission_policy.md#admission-cancellation"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "What CGPA is needed to change my branch after second semester?",
+      "category": "Admission",
+      "answerable": true,
+      "retrieved": [
+        "admission_policy.md#branch-change",
+        "admission_policy.md#required-documents",
+        "admission_policy.md#document-verification"
+      ],
+      "relevant": [
+        "admission_policy.md#branch-change"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "Washroom and classroom cleanliness complaint resolution time",
+      "category": "General",
+      "answerable": true,
+      "retrieved": [
+        "general_policy.md#facilities-complaints",
+        "general_policy.md#transport",
+        "general_policy.md#hostel"
+      ],
+      "relevant": [
+        "general_policy.md#facilities-complaints"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "How long does it take to process a bus pass request?",
+      "category": "General",
+      "answerable": true,
+      "retrieved": [
+        "general_policy.md#transport",
+        "general_policy.md#facilities-complaints",
+        "general_policy.md#student-record-corrections"
+      ],
+      "relevant": [
+        "general_policy.md#transport"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "How do I correct my name or date of birth in student records?",
+      "category": "General",
+      "answerable": true,
+      "retrieved": [
+        "general_policy.md#student-record-corrections",
+        "general_policy.md#privacy",
+        "general_policy.md#transport"
+      ],
+      "relevant": [
+        "general_policy.md#student-record-corrections"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "Can student records be shared with a personal Gmail address?",
+      "category": "General",
+      "answerable": true,
+      "retrieved": [
+        "general_policy.md#privacy",
+        "general_policy.md#student-record-corrections",
+        "general_policy.md#hostel"
+      ],
+      "relevant": [
+        "general_policy.md#privacy"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "query": "What is the 2028 study abroad exchange tuition waiver percentage?",
+      "category": "Scholarship",
+      "answerable": false,
+      "retrieved": [
+        "scholarship_policy.md#types-of-scholarship",
+        "scholarship_policy.md#decisions-and-disbursement",
+        "scholarship_policy.md#merit-scholarship-renewal"
+      ],
+      "relevant": [],
+      "precision": 0.0,
+      "recall": 1.0,
+      "f1": 0.0,
+      "mrr": 0.0,
+      "ndcg": 0.0
+    },
+    {
+      "query": "How do I book an on-campus swimming pool slot for alumni?",
+      "category": "General",
+      "answerable": false,
+      "retrieved": [
+        "general_policy.md#privacy",
+        "general_policy.md#student-record-corrections",
+        "general_policy.md#hostel"
+      ],
+      "relevant": [],
+      "precision": 0.0,
+      "recall": 1.0,
+      "f1": 0.0,
+      "mrr": 0.0,
+      "ndcg": 0.0
+    },
+    {
+      "query": "Retroactive hostel fee refund policy for staying at home 3 weeks",
+      "category": "Fees",
+      "answerable": false,
+      "retrieved": [
+        "fees_policy.md#fee-refund-policy",
+        "fees_policy.md#late-fee-payment",
+        "fees_policy.md#fee-payment-process"
+      ],
+      "relevant": [],
+      "precision": 0.0,
+      "recall": 1.0,
+      "f1": 0.0,
+      "mrr": 0.0,
+      "ndcg": 0.0
+    }
+  ]
+}

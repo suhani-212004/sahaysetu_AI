@@ -76,6 +76,7 @@ class Settings(BaseModel):
     GMAIL_TOKEN_FILE: str = "token.json"
 
     # --- RAG / Qdrant ------------------------------------------------------
+    RAG_SCORE_THRESHOLD: float | None = Field(default=None, ge=-1, le=1)
     RAG_PROVIDER: Literal["stub", "qdrant"] = "stub"
     POLICY_DOCS_DIR: Path = REPO_ROOT / "data" / "policy_docs"
     QDRANT_URL: str = ""
@@ -148,6 +149,7 @@ def load_settings() -> Settings:
         GMAIL_ENABLED=_parse_bool("GMAIL_ENABLED", False),
         GMAIL_CREDENTIALS_FILE=os.getenv("GMAIL_CREDENTIALS_FILE", "credentials.json"),
         GMAIL_TOKEN_FILE=os.getenv("GMAIL_TOKEN_FILE", "token.json"),
+        RAG_SCORE_THRESHOLD=os.getenv("RAG_SCORE_THRESHOLD", "").strip() or None,
         RAG_PROVIDER=rag_provider,  # type: ignore[arg-type]
         POLICY_DOCS_DIR=Path(os.getenv("POLICY_DOCS_DIR", REPO_ROOT / "data" / "policy_docs")),
         QDRANT_URL=os.getenv("QDRANT_URL", ""),
