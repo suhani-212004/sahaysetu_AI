@@ -5,8 +5,8 @@
 ---
 
 > [!IMPORTANT]
-> **Current Repository Stage — Module 3 Complete (LLM Layer)**  
-> This repository is being built incrementally as a **modular monolith** in **12 modules across two weeks** (**7 core development modules** in Week 1, **5 integration & deployment modules** in Week 2). Modules 1 (Foundation & Data), 2 (Backend Core & Security), and 3 (LLM Layer) are complete; Module 4 (RAG & Knowledge Base) is next.
+> **Current Repository Stage — Module 5 Complete (Guarded Tools & ReAct Agent)**  
+> This repository is being built incrementally as a **modular monolith** in **12 modules across two weeks** (**7 core development modules** in Week 1, **5 integration & deployment modules** in Week 2). Modules 1–5 are complete, including RAG & Knowledge Base (Day 5) and Guarded Tools & ReAct Agent (Day 6). **All 41 local unit and regression tests passed.** Module 6 (Pipeline, API Routers, CLI & Evaluation) is next. Live integration validation remains pending.
 
 **Sahay Setu AI** assists a college administration office in processing high-volume, messy student emails. It classifies inquiries, verifies sender identity, retrieves relevant institutional policy sections, and drafts source-cited replies — while keeping **staff approval mandatory** for every outgoing message and every institutional decision.
 
@@ -27,7 +27,7 @@ College administration offices receive continuous streams of student emails acro
 
 ## 2. Proposed Solution
 
-Instead of auto-replying blindly, every incoming email moves through a verifiable, human-controlled pipeline:
+Instead of auto-replying blindly, every incoming email moves through a verifiable, human-controlled pipeline (target end-to-end architecture):
 
 ```mermaid
 flowchart LR
@@ -125,7 +125,7 @@ sensitivity: "public"
 
 </details>
 
-*Retrieval ground-truth queries, eval scorecards, frozen `dev/val/test` splits, and behavioral native tests are intentionally added alongside the RAG and Evaluation modules where they are used.*
+Retrieval ground-truth queries (`data/rag_eval_ground_truth.jsonl`) and the evaluation scorecard (`data/rag_eval_results.json`) were added in Module 4. Frozen `dev/val/test` splits and behavioral native tests are planned for Module 6.
 
 ---
 
@@ -146,7 +146,7 @@ sensitivity: "public"
 
 ## 6. Project Modules (Two-Week Plan)
 
-The project is split into **12 modules**: **7 core development modules in Week 1** and **5 integration & deployment modules in Week 2**.
+The project is split into **12 modules**: **7 core development modules in Week 1** and **5 integration & deployment modules in Week 2**. Five modules are complete.
 
 ### Week 1 — Core Development (7 Modules)
 
@@ -155,9 +155,9 @@ The project is split into **12 modules**: **7 core development modules in Week 1
 | **Module 1** | **Foundation, Policies & Source Data** | README, `.gitignore`, base Python dependencies, policy reference guide, 7 YAML-versioned policies, and both student email datasets | **Done** |
 | **Module 2** | **Backend Core, Security & Identity** | Typed config (`APP_ENV` / Render fail-closed checks), DB URL normalization & constraints, Pydantic schemas, HMAC auth with token revocation, bounded rate limiter + proxy IP helper, sender guard, strict roster lookup, and standalone `test_core_security.py` | **Done** |
 | **Module 3** | **LLM Layer** | Swappable `BaseLLMClient` interface, offline deterministic stub, hardened Groq client (XML prompt-injection framing, `&`/`<` escaping, strict single-object JSON parser, safe zero-evidence short-circuit, privacy-safe error logging, model sync), and standalone `test_llm.py` | **Done** |
-| **Module 4** | **RAG & Knowledge Base** | `RAG_SCORE_THRESHOLD` config, front-matter loader (strict `is_active`, symlink guard), Markdown chunker, Qdrant retriever (typed `Filter`, safe ingest, `query_points()`, fail-closed `is_active`), eval metrics & scorecard, `test_rag.py`, and `test_review.py` | **Next** |
-| **Module 5** | **Guarded Tools & ReAct Agent** | Strict `TOOLS_SCHEMA` (`POLICY_CATEGORIES`), guarded dispatcher (`HUMAN_ONLY_TOOLS` blocklist), `lock_open_inquiry()` & atomic send claim, bounded ReAct engine (argument pinning, citation copy, deadline & call caps), and standalone `test_tools_agent_unit.py` | Planned |
-| **Module 6** | **Pipeline, API Routers, CLI & Evaluation** | End-to-end orchestration, secured FastAPI routers, guarded `cli.py`, frozen `dev/val/test` splits, native behavioral tests, eval harness, V1 report, and core `pytest` suite | Planned |
+| **Module 4** | **RAG & Knowledge Base** | `RAG_SCORE_THRESHOLD` config, front-matter loader (strict `is_active`, symlink guard), Markdown chunker, Qdrant retriever (typed `Filter`, safe ingest, `query_points()`, fail-closed `is_active`), eval metrics & scorecard, `test_rag.py`, and `test_review.py` | **Done** |
+| **Module 5** | **Guarded Tools & ReAct Agent** | Strict `TOOLS_SCHEMA` (`POLICY_CATEGORIES`), guarded dispatcher (`HUMAN_ONLY_TOOLS` blocklist), `lock_open_inquiry()` & atomic send claim, bounded ReAct engine (argument pinning, citation copy, deadline & call caps), and standalone `test_tools_agent_unit.py` | **Done** |
+| **Module 6** | **Pipeline, API Routers, CLI & Evaluation** | End-to-end orchestration, secured FastAPI routers, guarded `cli.py`, frozen `dev/val/test` splits, native behavioral tests, eval harness, V1 report, and core `pytest` suite | **Next** |
 | **Module 7** | **Admin Review Portal (Frontend)** | Next.js 15 + TypeScript UI with `AuthGate`, inbox sync, draft review/edit, Approve/Escalate/Reject actions, tool catalogue, and analytics | Planned |
 
 ### Week 2 — Integration, Packaging & Deployment (5 Modules)
@@ -174,7 +174,7 @@ The project is split into **12 modules**: **7 core development modules in Week 1
 
 ## 7. Planned File Structure
 
-Below, the repository layout is separated into **Backend**, **Frontend**, and **Data / Docs / Infrastructure**, followed by a quick **Module 1 vs. Module 2+** map.
+Below, the repository layout is separated into **Backend**, **Frontend**, and **Data / Docs / Infrastructure**. Modules 1–5 are implemented; entries for later modules describe planned files.
 
 ### Backend (`backend/`)
 
@@ -317,23 +317,24 @@ frontend/
 | **Module 1** | **Done** | `README.md`, `.gitignore`, `docs/POLICY_DOCS_GUIDE.md`, `backend/requirements.txt`, `backend/app/__init__.py`, 7 `data/policy_docs/*.md` files, `data/eval_dataset/student_emails.jsonl`, `data/eval_dataset/student_emails_realistic.jsonl` | **14 files** |
 | **Module 2** | **Done** | `backend/app/{config.py, db.py, models.py, schemas.py, auth.py, rate_limit.py}`, `backend/app/services/{student_lookup.py, sender.py}`, `backend/tests/test_core_security.py` | **9 files** |
 | **Module 3** | **Done** | `backend/app/llm/{__init__.py, base.py, stub.py, groq_client.py}`, `backend/tests/test_llm.py` | **5 files** |
-| **Module 4** | **Next** | `backend/app/config.py` (update), `backend/app/rag/*.py` (7), `data/rag_eval_ground_truth.jsonl`, `data/rag_eval_results.json`, `backend/tests/{test_rag.py, test_review.py}` | **12 files** |
+| **Module 4** | **Done** | `backend/app/config.py` (update), `backend/app/rag/*.py` (7), `data/rag_eval_ground_truth.jsonl`, `data/rag_eval_results.json`, `backend/tests/{test_rag.py, test_review.py}` | **12 files** |
+| **Module 5** | **Done** | `backend/app/tools/*.py` (3), `backend/app/agent/*.py` (3), `backend/tests/test_tools_agent_unit.py` | **7 files** |
+| **Module 6** | **Next** | Pipeline, API routers, guarded CLI, evaluation harness, dataset splits and behavioral tests | TBD |
 
 ---
 
-## 8. Getting Started (Modules 1–3)
+## 8. Getting Started (Modules 1–5)
 
-Create a virtual environment and install base Python dependencies:
+From the repository root, create a virtual environment and install base Python dependencies:
 
 ```bash
 python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# macOS / Linux:
-# source .venv/bin/activate
-
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS / Linux / WSL: source .venv/bin/activate
 pip install -r backend/requirements.txt
 ```
+
+Activate the environment using the command appropriate for your shell before installing dependencies. If you already have a virtual environment in `backend/.venv`, you can continue using it instead.
 
 Validate both source email datasets from the repository root:
 
@@ -341,9 +342,20 @@ Validate both source email datasets from the repository root:
 python -c "import json, pathlib; [json.loads(l) for p in ['data/eval_dataset/student_emails.jsonl', 'data/eval_dataset/student_emails_realistic.jsonl'] for l in pathlib.Path(p).read_text(encoding='utf-8').splitlines() if l.strip()]; print('Source email datasets parsed cleanly')"
 ```
 
-Run the standalone unit tests for Modules 2 & 3:
+Run the complete local unit and regression test suite:
 
 ```bash
 cd backend
-pytest tests/test_core_security.py tests/test_llm.py -v
+python -m pytest tests/ -v
 ```
+
+### Current Test Results
+
+| Test milestone | Result |
+| :--- | ---: |
+| Modules 1–3 baseline | 19/19 passed |
+| Day 5 — RAG and cross-module regression tests | 14/14 passed |
+| Day 6 — Guarded tools and agent tests | 8/8 passed |
+| **Complete regression suite** | **41/41 passed** |
+
+The latest local run completed in 2.12 seconds. The published Day 5 (`da65abf`) and Day 6 (`035b7a2`) code was compared with the corresponding locally tested commits; no tracked-file differences were found. Live Groq/Qdrant validation, end-to-end API integration, Gmail integration and deployment remain pending.
